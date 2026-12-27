@@ -628,6 +628,9 @@ jobs:
 
       - name: Build unsigned IPA
         working-directory: src
+        env:
+          MARKETING_VERSION: 1.8.0
+          CURRENT_PROJECT_VERSION: '99'
         run: ./scripts/build-ipa.sh
 
       - name: Upload IPA
