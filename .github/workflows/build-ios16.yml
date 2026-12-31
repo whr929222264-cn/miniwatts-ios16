@@ -715,6 +715,11 @@ jobs:
           xcodebuild -version
           swift --version
 
+      - name: Install the Rust iOS target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable aarch64-apple-ios
+
       - name: Build unsigned IPA
         working-directory: src
         env:
