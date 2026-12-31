@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -639,3 +639,18 @@ jobs:
           name: MiniWatts-iOS16-unsigned-ipa
           path: src/build/export/MiniWatts-unsigned.ipa
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TS=$(TZ=Asia/Shanghai date +%Y%m%d%H%M)
+          TAG="ios16-${TS}-r${{ github.run_number }}"
+          ASSET="MiniWatts-unsigned-${TS}.ipa"
+          cp src/build/export/MiniWatts-unsigned.ipa "src/build/export/${ASSET}"
+          gh release create "$TAG" "src/build/export/${ASSET}" \
+            --title "MiniWatts iOS 16 未签名 IPA ${TS}" \
+            --notes "自动构建（未签名，TrollStore 可装）：commit ${{ github.sha }}，运行 #${{ github.run_number }}。"
+          echo "Release: https://github.com/${{ github.repository }}/releases/tag/${TAG}"
